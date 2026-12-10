@@ -678,3 +678,167 @@ function setLoggedOut(){
 
 async function adminLogout(){
  try
+  {
+  const {error} = await db.auth.signOut();
+  if(error) throw error;
+  isAdmin = false;
+  showMessage("message","Đã đăng xuất quản trị.");
+  await updateAuthUI();
+  await checkAdmin();
+} catch(error) {
+  showMessage("message","Lỗi đăng xuất: "+error.message);
+}
+}
+
+function newProfile(){
+  $("recordId").value="";
+  $("fullName").value="";
+  $("profileCode").value="";
+  $("profileEmail").value="";
+  $("facebookUrl").value="";
+  $("zaloUrl").value="";
+  $("deposit").value="0";
+  $("rank").value="Chưa phân loại";
+  $("status").value="Chờ xác minh";
+  $("avatar").value="";
+  $("avatarUrl").value="";
+  showMessage("formMessage","");
+  $("formPanel").classList.remove("hidden");
+}
+
+function closeForm(){
+  $("formPanel").classList.add("hidden");
+}
+
+function editProfile(id){
+  const p=profiles.find(x=>String(x.id)===String(id));
+  if(!p)return;
+
+  $("recordId").value=p.id;
+  $("fullName").value=p.full_name||"";
+  $("profileCode").value=p.profile_code||"";
+  $("profileEmail").value=p.email||"";
+  $("facebookUrl").value=p.facebook_url||"";
+  $("zaloUrl").value=p.zalo_url||"";
+  $("deposit").value=p.deposit_amount||0;
+  $("rank").value=p.rank||"Chưa phân loại";
+  $("status").value=p.status||"Chờ xác minh";
+  $("avatar").value="";
+  $("avatarUrl").value=p.avatar_url||"";
+  $("formPanel").classList.remove("hidden");
+  $("formPanel").scrollIntoView({behavior:"smooth"});
+}
+
+async function saveProfile(){
+  if(!isAdmin){
+    showMessage("formMessage","Bạn không có quyền quản trị.");
+    return;
+  }
+
+  const id=$("recordId").value;
+  const full_name=$("fullName").value.trim();
+  const profile_code=$("profileCode").value.trim();
+  const email=$("profileEmail").value.trim();
+  const facebook_url=validUrl($("facebookUrl").value.trim());
+  const zalo_url=validUrl($("zaloUrl").value.trim());
+  const deposit_amount=Math.max(0,Number($("deposit").value)||0);
+  const rank=$("rank").value;
+  const status=$("status").value;
+
+  if(!full_name||!profile_code){
+    showMessage("formMessage","Vui lòng nhập tên và mã hồ sơ.");
+    return;
+  }
+
+  showMessage("formMessage","Đang lưu hồ sơ...");
+
+  try{
+    let avatar_url=validUrl($("avatarUrl").value.trim());
+    const file=$("avatar").files[0];
+
+    if(file){
+      if(file.size>5*1024*1024){
+        throw new Error("Ảnh không được vượt quá 5MB.");
+      }
+
+      const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+      const path=crypto.randomUUID()+"."+ext;
+
+      const {error:uploadError}=await db.storage
+        .from("avatars")
+        .upload(path,file,{upsert:true});
+
+      if(uploadError)throw uploadError;
+
+      const {data}=db.storage.from("avatars").getPublicUrl(path);
+      avatar_url=data.publicUrl;
+    }
+
+    const record={
+      full_name,
+      profile_code,
+      email:email||null,
+      facebook_url,
+      zalo_url,
+      deposit_amount,
+      rank,
+      status
+    };
+
+    if(avatar_url)record.avatar_url=avatar_url;
+
+    const result=id
+      ? await db.from("profiles").update(record).eq("id",id)
+      : await db.from("profiles").insert(record);
+
+    if(result.error)throw result.error;
+
+    showMessage("formMessage","Đã lưu hồ sơ thành công.");
+    closeForm();
+    await loadProfiles();
+
+  }catch(error){
+    console.error("ANTISCAM saveProfile:",error);
+    showMessage("formMessage","Không lưu được: "+error.message);
+  }
+}
+
+async function deleteProfile(id){
+  if(!isAdmin)return;
+  if(!confirm("Bạn có chắc muốn xóa hồ sơ này?"))return;
+
+  try{
+    const {error}=await db.from("profiles").delete().eq("id",id);
+    if(error)throw error;
+    await loadProfiles();
+  }catch(error){
+    alert("Không xóa được: "+error.message);
+  }
+}
+
+async function init(){
+  if(!window.supabase){
+    showMessage("count","Không tải được thư viện Supabase. Hãy kiểm tra kết nối mạng.");
+    showMessage("authMessage","Thư viện Supabase chưa tải được.");
+    return;
+  }
+
+  try{
+    await Promise.all([
+      loadProfiles(),
+      updateAuthUI(),
+      checkAdmin()
+    ]);
+  }catch(error){
+    console.error("ANTISCAM init:",error);
+  }
+}
+
+db.auth.onAuthStateChange(()=>{
+  setTimeout(async()=>{
+    await updateAuthUI();
+    await checkAdmin();
+  },0);
+});
+
+window.addEventListener("DOMContentLoaded",init);
