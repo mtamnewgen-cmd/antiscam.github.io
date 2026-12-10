@@ -3,250 +3,383 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ANTISCAM</title>
+<title>ANTISCAM - Hồ sơ cộng đồng</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f7f8fa;color:#222;font-family:Arial,sans-serif}
-header{background:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
-.logo{font-size:24px;font-weight:bold;color:#00a66a}
-nav a{margin-left:18px;text-decoration:none;color:#555;font-size:13px}
-main{max-width:1050px;margin:30px auto;padding:0 16px}
-h2{font-size:21px}
-.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:9px;margin:12px 0 25px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{background:white;border:1px solid #e5e5e5;border-radius:17px;padding:19px}
-.profile{display:flex;align-items:center;gap:10px}
-.avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;background:#eee}
-.name{font-weight:bold;font-size:14px}
-.rank{display:inline-block;margin-top:7px;background:#edf0ff;color:#5262a5;padding:5px 10px;border-radius:20px;font-size:10px}
-.id{margin-left:auto;color:#888;font-size:11px}
-.line{border-top:1px solid #eee;margin:19px 0 13px}
-.info{display:flex;justify-content:space-between;color:#888;font-size:11px}
-.money{color:#00a66a;font-weight:bold;margin-top:7px;font-size:14px}
-.status{font-size:11px;margin-top:7px;color:#777}
-button{background:#00a66a;color:white;border:0;border-radius:8px;padding:11px 15px;cursor:pointer;font-weight:bold}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:7px 0 13px}
-.admin{background:white;border:1px solid #ddd;border-radius:14px;padding:20px;margin:40px 0}
+body{margin:0;background:#090e19;color:#edf3ff;font-family:Arial,sans-serif}
+header{padding:28px 5%;background:#111c2e;border-bottom:1px solid #263750}
+header h1{margin:0;color:#73e2ad;letter-spacing:3px}
+header p{color:#9aabc2;font-size:13px}
+main{max-width:1050px;margin:auto;padding:22px 16px}
+h2{margin-top:10px}
+input,select{width:100%;padding:12px;margin:6px 0;background:#101b2c;color:white;border:1px solid #34445c;border-radius:9px}
+button{padding:11px 16px;border:0;border-radius:9px;background:#73e2ad;color:#08151a;font-weight:bold;cursor:pointer;margin:4px}
+.secondary{background:#263750;color:white}
+.danger{background:#642c3a;color:white}
+.notice{background:#292419;border:1px solid #68552b;padding:12px;border-radius:10px;color:#ffe2a2;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
+.card{background:#121e30;border:1px solid #293b54;border-radius:14px;padding:16px}
+.person{display:flex;align-items:center;gap:12px}
+.avatar{width:55px;height:55px;border-radius:12px;object-fit:cover;background:#263750}
+.code{font-size:12px;color:#9aabc2}
+.tag{display:inline-block;background:#263750;padding:5px 9px;border-radius:20px;font-size:11px;margin:12px 4px 8px 0}
+.status{background:#44371e;color:#ffe2a2}
+.meta{border-top:1px solid #293b54;padding-top:10px;font-size:13px}
+.panel{margin-top:28px;padding:18px;background:#121e30;border:1px solid #293b54;border-radius:14px}
 .hidden{display:none}
-.actions{display:flex;gap:7px;margin-top:10px}
-.red{background:#d94b4b}
-.gray{background:#66717b}
-.small{font-size:11px;color:#888}
-footer{text-align:center;padding:25px;color:#888;font-size:12px}
-@media(max-width:700px){.cards{grid-template-columns:1fr 1fr}nav a{margin-left:7px;font-size:11px}}
-@media(max-width:430px){.cards{grid-template-columns:1fr}}
+.small{font-size:12px;color:#9aabc2}
+#message,#formMessage{font-size:13px;margin-top:10px;color:#73e2ad}
+footer{padding:25px;text-align:center;color:#8293aa;font-size:12px}
+@media(max-width:500px){header{padding:22px 16px}}
 </style>
 </head>
 <body>
-
 <header>
- <div class="logo">ANTI<span style="color:#222">SCAM</span></div>
- <nav>
-  <a href="#">Trang chủ</a>
-  <a href="#profiles">Giao dịch viên</a>
-  <a href="#admin">Quản trị</a>
- </nav>
+<h1>ANTISCAM</h1>
+<p>COMMUNITY PROFILE DIRECTORY</p>
 </header>
 
 <main>
- <p class="small">ANTISCAM / HỒ SƠ CÔNG KHAI</p>
- <h2>Danh sách giao dịch viên</h2>
- <input class="search" id="search" placeholder="Tìm kiếm tên hoặc mã hồ sơ..." oninput="render()">
+<h2>Tra cứu hồ sơ cộng đồng</h2>
+<p class="small">Tìm kiếm thông tin theo tên hoặc mã hồ sơ.</p>
 
- <div class="cards" id="profiles"></div>
+<div class="notice">
+<b>Lưu ý:</b> Thông tin hồ sơ do người dùng cung cấp, không tự động chứng minh hành vi sai phạm. Chỉ công khai thông tin có căn cứ và được phép chia sẻ. Người có liên quan cần có quyền yêu cầu chỉnh sửa hoặc phản hồi.
+</div>
 
- <section class="admin" id="admin">
-  <h2>ANTISCAM ADMIN</h2>
-  <div id="login">
-   <p>Đăng nhập quản trị</p>
-   <input id="pin" type="password" placeholder="Mã demo: 123456">
-   <button onclick="login()">Đăng nhập</button>
-  </div>
+<input id="search" placeholder="Tìm tên hoặc mã hồ sơ...">
+<button class="secondary" onclick="loadProfiles()">Làm mới</button>
 
-  <div id="manager" class="hidden">
-   <h3 id="formTitle">Thêm hồ sơ</h3>
-   <input id="editId" type="hidden">
+<h3>Danh sách hồ sơ</h3>
+<div id="count" class="small">Đang tải...</div>
+<div id="profiles" class="grid"></div>
 
-   <label>Tên giao dịch viên</label>
-   <input id="name" placeholder="Nhập tên">
+<section class="panel">
+<h3>Quản trị viên</h3>
+<p class="small">Đăng nhập bằng tài khoản Supabase đã được cấp quyền admin.</p>
 
-   <label>Mã hồ sơ</label>
-   <input id="code" placeholder="GDV #001">
+<div id="loginPanel">
+<input id="email" type="email" placeholder="Email quản trị">
+<input id="password" type="password" placeholder="Mật khẩu">
+<button onclick="login()">Đăng nhập</button>
+<div id="message"></div>
+</div>
 
-   <label>Avatar</label>
-   <input id="avatar" type="file" accept="image/*">
+<div id="adminPanel" class="hidden">
+<button onclick="newProfile()">+ Thêm hồ sơ</button>
+<button class="secondary" onclick="logout()">Đăng xuất</button>
 
-   <label>Hạng thành viên</label>
-   <select id="rank">
-    <option>Hạng Bạc</option>
-    <option>Hạng Vàng</option>
-    <option>Hạng Kim Cương</option>
-    <option>Admin</option>
-   </select>
+<div id="formPanel" class="hidden">
+<h3>Thông tin hồ sơ</h3>
+<input type="hidden" id="recordId">
 
-   <label>Số tiền cọc công bố (VNĐ)</label>
-   <input id="money" type="number" min="0" placeholder="500000">
+<label>Tên hiển thị</label>
+<input id="fullName" placeholder="Tên hồ sơ">
 
-   <label>Trạng thái</label>
-   <select id="status">
-    <option>Chưa xác minh</option>
-    <option>Đã đối chiếu</option>
-   </select>
+<label>Mã hồ sơ</label>
+<input id="profileCode" placeholder="AS-0001">
 
-   <button onclick="save()">Lưu hồ sơ</button>
-   <button class="gray" onclick="clearForm()">Làm mới</button>
-   <button class="red" onclick="logout()">Đăng xuất</button>
+<label>Số tiền liên quan (VND)</label>
+<input id="deposit" type="number" min="0" value="0">
 
-   <h3>Quản lý hồ sơ</h3>
-   <div id="manageList"></div>
-  </div>
-  <p class="small">Bản demo lưu dữ liệu trong trình duyệt hiện tại, chưa có database dùng chung.</p>
- </section>
+<label>Nhãn hồ sơ</label>
+<select id="rank">
+<option>Chưa phân loại</option>
+<option>Thông tin cộng đồng</option>
+<option>Đang đối chiếu</option>
+<option>Đã có tài liệu đối chiếu</option>
+</select>
+
+<label>Trạng thái</label>
+<select id="status">
+<option>Chờ xác minh</option>
+<option>Đang xác minh</option>
+<option>Đã đối chiếu</option>
+<option>Đã chỉnh sửa</option>
+</select>
+
+<label>Ảnh đại diện</label>
+<input id="avatar" type="file" accept="image/png,image/jpeg,image/webp">
+
+<label>Hoặc URL ảnh</label>
+<input id="avatarUrl" type="url" placeholder="https://...">
+
+<button onclick="saveProfile()">Lưu hồ sơ</button>
+<button class="secondary" onclick="closeForm()">Hủy</button>
+<div id="formMessage"></div>
+</div>
+</div>
+</section>
 </main>
 
-<footer>ANTISCAM © 2026 · Thông tin cần được xác minh độc lập.</footer>
+<footer>ANTISCAM · Community Profile Directory</footer>
 
 <script>
-const KEY="antiscam_profiles";
-let data=JSON.parse(localStorage.getItem(KEY)||"[]");
-let avatarData="";
+const SUPABASE_URL = "https://seznozdksccofnxtxtxe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_aOWH93osqHtqOsNhsLk0yQ_fxE2qkvX";
 
-function login(){
- if(document.getElementById("pin").value==="123456"){
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("manager").classList.remove("hidden");
-  manage();
- }else alert("Sai mã demo");
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let profiles = [];
+let isAdmin = false;
+
+const $ = id => document.getElementById(id);
+
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
 
-function logout(){
- document.getElementById("login").classList.remove("hidden");
- document.getElementById("manager").classList.add("hidden");
+function money(value){
+  return new Intl.NumberFormat("vi-VN").format(Number(value||0))+" đ";
 }
 
-function saveData(){
- localStorage.setItem(KEY,JSON.stringify(data));
- render();
- manage();
+async function loadProfiles(){
+  $("profiles").innerHTML="<p>Đang tải...</p>";
+
+  const {data,error}=await db
+    .from("profiles")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("profiles").innerHTML="<p>Lỗi tải dữ liệu: "+safe(error.message)+"</p>";
+    $("count").textContent="Lỗi";
+    return;
+  }
+
+  profiles=data||[];
+  renderProfiles();
 }
 
-function save(){
- let id=document.getElementById("editId").value;
- let name=document.getElementById("name").value.trim();
- let code=document.getElementById("code").value.trim();
- let money=Number(document.getElementById("money").value);
- let old=data.find(x=>x.id===id);
+function renderProfiles(){
+  const q=$("search").value.trim().toLowerCase();
 
- if(!name||!code||!Number.isFinite(money)||money<0){
-  alert("Vui lòng nhập đủ thông tin");
-  return;
- }
+  const list=profiles.filter(p=>
+    (p.full_name||"").toLowerCase().includes(q) ||
+    (p.profile_code||"").toLowerCase().includes(q)
+  );
 
- let item={
-  id:id||String(Date.now()),
-  name,code,money,
-  rank:document.getElementById("rank").value,
-  status:document.getElementById("status").value,
-  avatar:avatarData||(old?old.avatar:"")
- };
+  $("count").textContent=list.length+" hồ sơ";
 
- if(id)data=data.map(x=>x.id===id?item:x);
- else data.push(item);
+  if(!list.length){
+    $("profiles").innerHTML="<p>Chưa có hồ sơ phù hợp.</p>";
+    return;
+  }
 
- saveData();
- clearForm();
+  $("profiles").innerHTML=list.map(p=>`
+    <article class="card">
+      <div class="person">
+        ${p.avatar_url
+          ? `<img class="avatar" src="${safe(p.avatar_url)}" alt="">`
+          : `<div class="avatar"></div>`}
+        <div>
+          <b>${safe(p.full_name)}</b>
+          <div class="code">Mã: ${safe(p.profile_code)}</div>
+        </div>
+      </div>
+
+      <div>
+        <span class="tag">${safe(p.rank||"Chưa phân loại")}</span>
+        <span class="tag status">${safe(p.status||"Chờ xác minh")}</span>
+      </div>
+
+      <div class="meta">
+        Số tiền khai báo: <b>${money(p.deposit_amount)}</b>
+      </div>
+
+      ${isAdmin?`
+        <button class="secondary" onclick="editProfile('${safe(p.id)}')">Sửa</button>
+        <button class="danger" onclick="deleteProfile('${safe(p.id)}')">Xóa</button>
+      `:""}
+    </article>
+  `).join("");
 }
 
-document.getElementById("avatar").addEventListener("change",e=>{
- let f=e.target.files[0];
- if(!f)return;
- if(!f.type.startsWith("image/")||f.size>500000){
-  alert("Ảnh phải nhỏ hơn 500KB");
-  e.target.value="";
-  return;
- }
- let reader=new FileReader();
- reader.onload=()=>avatarData=reader.result;
- reader.readAsDataURL(f);
-});
+$("search").addEventListener("input",renderProfiles);
 
-function edit(id){
- let x=data.find(a=>a.id===id);
- if(!x)return;
- document.getElementById("editId").value=x.id;
- document.getElementById("name").value=x.name;
- document.getElementById("code").value=x.code;
- document.getElementById("money").value=x.money;
- document.getElementById("rank").value=x.rank;
- document.getElementById("status").value=x.status;
- avatarData=x.avatar||"";
- document.getElementById("formTitle").textContent="Sửa hồ sơ";
- document.getElementById("admin").scrollIntoView();
+async function login(){
+  const email=$("email").value.trim();
+  const password=$("password").value;
+
+  if(!email||!password){
+    $("message").textContent="Nhập email và mật khẩu.";
+    return;
+  }
+
+  const {error}=await db.auth.signInWithPassword({email,password});
+
+  if(error){
+    $("message").textContent="Đăng nhập lỗi: "+error.message;
+    return;
+  }
+
+  await checkAdmin();
 }
 
-function removeProfile(id){
- if(!confirm("Xóa hồ sơ này?"))return;
- data=data.filter(x=>x.id!==id);
- saveData();
+async function checkAdmin(){
+  const {data:{session}}=await db.auth.getSession();
+
+  if(!session){
+    setLoggedOut();
+    return;
+  }
+
+  const {data,error}=await db.from("admins")
+    .select("user_id")
+    .eq("user_id",session.user.id)
+    .maybeSingle();
+
+  if(error||!data){
+    await db.auth.signOut();
+    setLoggedOut();
+    $("message").textContent="Tài khoản chưa được cấp quyền admin.";
+    return;
+  }
+
+  isAdmin=true;
+  $("loginPanel").classList.add("hidden");
+  $("adminPanel").classList.remove("hidden");
+  renderProfiles();
 }
 
-function clearForm(){
- ["editId","name","code","money"].forEach(id=>{
-  document.getElementById(id).value="";
- });
- document.getElementById("avatar").value="";
- avatarData="";
- document.getElementById("formTitle").textContent="Thêm hồ sơ";
+function setLoggedOut(){
+  isAdmin=false;
+  $("loginPanel").classList.remove("hidden");
+  $("adminPanel").classList.add("hidden");
+  renderProfiles();
 }
 
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
- }[c]));
+async function logout(){
+  await db.auth.signOut();
+  setLoggedOut();
 }
 
-function render(){
- let q=document.getElementById("search").value.toLowerCase();
- let list=data.filter(x=>(x.name+" "+x.code).toLowerCase().includes(q));
-
- document.getElementById("profiles").innerHTML=list.map(x=>`
- <article class="card">
-  <div class="profile">
-   <img class="avatar" src="${x.avatar||'https://placehold.co/100'}">
-   <div>
-    <div class="name">${escapeHTML(x.name)}</div>
-    <span class="rank">${escapeHTML(x.rank)}</span>
-   </div>
-   <span class="id">${escapeHTML(x.code)}</span>
-  </div>
-  <div class="line"></div>
-  <div class="info">
-   <span>Mức cọc công bố</span>
-   <span>Trạng thái</span>
-  </div>
-  <div class="info">
-   <b class="money">${x.money.toLocaleString("vi-VN")} VNĐ</b>
-   <span class="status">${escapeHTML(x.status)}</span>
-  </div>
- </article>
- `).join("")||"<p>Chưa có hồ sơ.</p>";
+function newProfile(){
+  $("recordId").value="";
+  $("fullName").value="";
+  $("profileCode").value="";
+  $("deposit").value="0";
+  $("rank").value="Chưa phân loại";
+  $("status").value="Chờ xác minh";
+  $("avatar").value="";
+  $("avatarUrl").value="";
+  $("formMessage").textContent="";
+  $("formPanel").classList.remove("hidden");
 }
 
-function manage(){
- document.getElementById("manageList").innerHTML=data.map(x=>`
- <div style="border-top:1px solid #eee;padding:12px 0">
-  <b>${escapeHTML(x.name)}</b> · ${escapeHTML(x.code)}
-  <div class="actions">
-   <button onclick="edit('${x.id}')">Sửa</button>
-   <button class="red" onclick="removeProfile('${x.id}')">Xóa</button>
-  </div>
- </div>
- `).join("")||"Chưa có hồ sơ";
+function editProfile(id){
+  const p=profiles.find(x=>String(x.id)===String(id));
+  if(!p)return;
+
+  $("recordId").value=p.id;
+  $("fullName").value=p.full_name||"";
+  $("profileCode").value=p.profile_code||"";
+  $("deposit").value=p.deposit_amount||0;
+  $("rank").value=p.rank||"Chưa phân loại";
+  $("status").value=p.status||"Chờ xác minh";
+  $("avatar").value="";
+  $("avatarUrl").value=p.avatar_url||"";
+  $("formMessage").textContent="";
+  $("formPanel").classList.remove("hidden");
 }
 
-render();
+function closeForm(){
+  $("formPanel").classList.add("hidden");
+}
+
+async function uploadAvatar(file){
+  if(!file)return null;
+  if(file.size>3*1024*1024)throw new Error("Ảnh tối đa 3 MB.");
+
+  const ext=file.type==="image/png"?"png":
+            file.type==="image/webp"?"webp":"jpg";
+
+  const path=crypto.randomUUID()+"."+ext;
+
+  const {error}=await db.storage.from("avatars")
+    .upload(path,file,{contentType:file.type});
+
+  if(error)throw error;
+
+  return db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+}
+
+async function saveProfile(){
+  if(!isAdmin)return;
+
+  const id=$("recordId").value;
+  const full_name=$("fullName").value.trim();
+  const profile_code=$("profileCode").value.trim();
+  const deposit_amount=Number($("deposit").value||0);
+
+  if(!full_name||!profile_code){
+    $("formMessage").textContent="Nhập tên và mã hồ sơ.";
+    return;
+  }
+
+  if(!Number.isSafeInteger(deposit_amount)||deposit_amount<0){
+    $("formMessage").textContent="Số tiền không hợp lệ.";
+    return;
+  }
+
+  $("formMessage").textContent="Đang lưu...";
+
+  try{
+    let avatar_url=$("avatarUrl").value.trim()||null;
+    const file=$("avatar").files[0];
+
+    if(file)avatar_url=await uploadAvatar(file);
+
+    const row={
+      full_name,
+      profile_code,
+      deposit_amount,
+      rank:$("rank").value,
+      status:$("status").value,
+      avatar_url
+    };
+
+    const result=id
+      ? await db.from("profiles").update(row).eq("id",id)
+      : await db.from("profiles").insert(row);
+
+    if(result.error)throw result.error;
+
+    $("formMessage").textContent="Đã lưu hồ sơ.";
+    closeForm();
+    await loadProfiles();
+
+  }catch(error){
+    $("formMessage").textContent="Lỗi: "+error.message;
+  }
+}
+
+async function deleteProfile(id){
+  if(!isAdmin||!confirm("Bạn chắc chắn muốn xóa hồ sơ này?"))return;
+
+  const {error}=await db.from("profiles").delete().eq("id",id);
+
+  if(error){
+    alert("Không xóa được: "+error.message);
+    return;
+  }
+
+  await loadProfiles();
+}
+
+async function init(){
+  await loadProfiles();
+  await checkAdmin();
+
+  db.auth.onAuthStateChange(()=>{
+    setTimeout(checkAdmin,0);
+  });
+}
+
+init();
 </script>
 </body>
-     </html>
-     
+</html>
