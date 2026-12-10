@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANTISCAM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8fa;color:#222;font-family:Arial,sans-serif}
+header{background:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+.logo{font-size:24px;font-weight:bold;color:#00a66a}
+nav a{margin-left:18px;text-decoration:none;color:#555;font-size:13px}
+main{max-width:1050px;margin:30px auto;padding:0 16px}
+h2{font-size:21px}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:9px;margin:12px 0 25px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:white;border:1px solid #e5e5e5;border-radius:17px;padding:19px}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;background:#eee}
+.name{font-weight:bold;font-size:14px}
+.rank{display:inline-block;margin-top:7px;background:#edf0ff;color:#5262a5;padding:5px 10px;border-radius:20px;font-size:10px}
+.id{margin-left:auto;color:#888;font-size:11px}
+.line{border-top:1px solid #eee;margin:19px 0 13px}
+.info{display:flex;justify-content:space-between;color:#888;font-size:11px}
+.money{color:#00a66a;font-weight:bold;margin-top:7px;font-size:14px}
+.status{font-size:11px;margin-top:7px;color:#777}
+button{background:#00a66a;color:white;border:0;border-radius:8px;padding:11px 15px;cursor:pointer;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:7px 0 13px}
+.admin{background:white;border:1px solid #ddd;border-radius:14px;padding:20px;margin:40px 0}
+.hidden{display:none}
+.actions{display:flex;gap:7px;margin-top:10px}
+.red{background:#d94b4b}
+.gray{background:#66717b}
+.small{font-size:11px;color:#888}
+footer{text-align:center;padding:25px;color:#888;font-size:12px}
+@media(max-width:700px){.cards{grid-template-columns:1fr 1fr}nav a{margin-left:7px;font-size:11px}}
+@media(max-width:430px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">ANTI<span style="color:#222">SCAM</span></div>
+ <nav>
+  <a href="#">Trang chủ</a>
+  <a href="#profiles">Giao dịch viên</a>
+  <a href="#admin">Quản trị</a>
+ </nav>
+</header>
+
+<main>
+ <p class="small">ANTISCAM / HỒ SƠ CÔNG KHAI</p>
+ <h2>Danh sách giao dịch viên</h2>
+ <input class="search" id="search" placeholder="Tìm kiếm tên hoặc mã hồ sơ..." oninput="render()">
+
+ <div class="cards" id="profiles"></div>
+
+ <section class="admin" id="admin">
+  <h2>ANTISCAM ADMIN</h2>
+  <div id="login">
+   <p>Đăng nhập quản trị</p>
+   <input id="pin" type="password" placeholder="Mã demo: 123456">
+   <button onclick="login()">Đăng nhập</button>
+  </div>
+
+  <div id="manager" class="hidden">
+   <h3 id="formTitle">Thêm hồ sơ</h3>
+   <input id="editId" type="hidden">
+
+   <label>Tên giao dịch viên</label>
+   <input id="name" placeholder="Nhập tên">
+
+   <label>Mã hồ sơ</label>
+   <input id="code" placeholder="GDV #001">
+
+   <label>Avatar</label>
+   <input id="avatar" type="file" accept="image/*">
+
+   <label>Hạng thành viên</label>
+   <select id="rank">
+    <option>Hạng Bạc</option>
+    <option>Hạng Vàng</option>
+    <option>Hạng Kim Cương</option>
+    <option>Admin</option>
+   </select>
+
+   <label>Số tiền cọc công bố (VNĐ)</label>
+   <input id="money" type="number" min="0" placeholder="500000">
+
+   <label>Trạng thái</label>
+   <select id="status">
+    <option>Chưa xác minh</option>
+    <option>Đã đối chiếu</option>
+   </select>
+
+   <button onclick="save()">Lưu hồ sơ</button>
+   <button class="gray" onclick="clearForm()">Làm mới</button>
+   <button class="red" onclick="logout()">Đăng xuất</button>
+
+   <h3>Quản lý hồ sơ</h3>
+   <div id="manageList"></div>
+  </div>
+  <p class="small">Bản demo lưu dữ liệu trong trình duyệt hiện tại, chưa có database dùng chung.</p>
+ </section>
+</main>
+
+<footer>ANTISCAM © 2026 · Thông tin cần được xác minh độc lập.</footer>
+
+<script>
+const KEY="antiscam_profiles";
+let data=JSON.parse(localStorage.getItem(KEY)||"[]");
+let avatarData="";
+
+function login(){
+ if(document.getElementById("pin").value==="123456"){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("manager").classList.remove("hidden");
+  manage();
+ }else alert("Sai mã demo");
+}
+
+function logout(){
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("manager").classList.add("hidden");
+}
+
+function saveData(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+ manage();
+}
+
+function save(){
+ let id=document.getElementById("editId").value;
+ let name=document.getElementById("name").value.trim();
+ let code=document.getElementById("code").value.trim();
+ let money=Number(document.getElementById("money").value);
+ let old=data.find(x=>x.id===id);
+
+ if(!name||!code||!Number.isFinite(money)||money<0){
+  alert("Vui lòng nhập đủ thông tin");
+  return;
+ }
+
+ let item={
+  id:id||String(Date.now()),
+  name,code,money,
+  rank:document.getElementById("rank").value,
+  status:document.getElementById("status").value,
+  avatar:avatarData||(old?old.avatar:"")
+ };
+
+ if(id)data=data.map(x=>x.id===id?item:x);
+ else data.push(item);
+
+ saveData();
+ clearForm();
+}
+
+document.getElementById("avatar").addEventListener("change",e=>{
+ let f=e.target.files[0];
+ if(!f)return;
+ if(!f.type.startsWith("image/")||f.size>500000){
+  alert("Ảnh phải nhỏ hơn 500KB");
+  e.target.value="";
+  return;
+ }
+ let reader=new FileReader();
+ reader.onload=()=>avatarData=reader.result;
+ reader.readAsDataURL(f);
+});
+
+function edit(id){
+ let x=data.find(a=>a.id===id);
+ if(!x)return;
+ document.getElementById("editId").value=x.id;
+ document.getElementById("name").value=x.name;
+ document.getElementById("code").value=x.code;
+ document.getElementById("money").value=x.money;
+ document.getElementById("rank").value=x.rank;
+ document.getElementById("status").value=x.status;
+ avatarData=x.avatar||"";
+ document.getElementById("formTitle").textContent="Sửa hồ sơ";
+ document.getElementById("admin").scrollIntoView();
+}
+
+function removeProfile(id){
+ if(!confirm("Xóa hồ sơ này?"))return;
+ data=data.filter(x=>x.id!==id);
+ saveData();
+}
+
+function clearForm(){
+ ["editId","name","code","money"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ document.getElementById("avatar").value="";
+ avatarData="";
+ document.getElementById("formTitle").textContent="Thêm hồ sơ";
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function render(){
+ let q=document.getElementById("search").value.toLowerCase();
+ let list=data.filter(x=>(x.name+" "+x.code).toLowerCase().includes(q));
+
+ document.getElementById("profiles").innerHTML=list.map(x=>`
+ <article class="card">
+  <div class="profile">
+   <img class="avatar" src="${x.avatar||'https://placehold.co/100'}">
+   <div>
+    <div class="name">${escapeHTML(x.name)}</div>
+    <span class="rank">${escapeHTML(x.rank)}</span>
+   </div>
+   <span class="id">${escapeHTML(x.code)}</span>
+  </div>
+  <div class="line"></div>
+  <div class="info">
+   <span>Mức cọc công bố</span>
+   <span>Trạng thái</span>
+  </div>
+  <div class="info">
+   <b class="money">${x.money.toLocaleString("vi-VN")} VNĐ</b>
+   <span class="status">${escapeHTML(x.status)}</span>
+  </div>
+ </article>
+ `).join("")||"<p>Chưa có hồ sơ.</p>";
+}
+
+function manage(){
+ document.getElementById("manageList").innerHTML=data.map(x=>`
+ <div style="border-top:1px solid #eee;padding:12px 0">
+  <b>${escapeHTML(x.name)}</b> · ${escapeHTML(x.code)}
+  <div class="actions">
+   <button onclick="edit('${x.id}')">Sửa</button>
+   <button class="red" onclick="removeProfile('${x.id}')">Xóa</button>
+  </div>
+ </div>
+ `).join("")||"Chưa có hồ sơ";
+}
+
+render();
+</script>
+</body>
+     </html>
+     
